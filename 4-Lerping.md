@@ -6,7 +6,7 @@ The goal is to lerp between different colours, but in normalized float space (`f
 
 ## Code
 
-Lerping between two vectors is quite straightforward: just lerp each component / dimension individually. Since there will be several such per-component operations, let's add a little abstraction to consolidate the logic: a member function that takes a callable and invokes it with the index and value for each component. Making it `static` and take the `Vec` as a `T&&` allows us to reuse the same code for `const` and non-`const` `Vec`s.
+Lerping between two vectors is quite straightforward: just lerp each component / dimension individually. Since there will be several such per-component operations, let's add a little abstraction to consolidate the logic: a member function that takes a callable and invokes it with the index and value for each component. Making it `static` and taking the `Vec` as a `T&&` allows us to reuse the same code for `const` and non-`const` `Vec`s.
 
 ```cpp
 template <typename T, typename F>
@@ -71,3 +71,5 @@ io::write(image, "test.ppm");
 ```
 
 Results in a quad with red, green, blue, and magenta corners:
+
+![test.ppm](https://user-images.githubusercontent.com/16272243/190013029-a5060369-4a1c-4848-af0b-f368dd9f51c0.png)
