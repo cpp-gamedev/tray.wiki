@@ -1,6 +1,6 @@
 ## Introduction
 
-The data for an image is a flat stream of bytes, but it semantically represents a 2D grid, which is evident via the index computation via `row * image.extent.x() + col`. This transformation would also be useful when wanting to modify the colours of specific pixels in an image. Let's upgrade the ad-hoc `ImageData` type to accomodate both these features.
+The data for an image is a flat stream of bytes, but it semantically represents a 2D grid, which is evident via the index computation in `row * image.extent.x() + col`. This transformation would also be useful when wanting to modify the colours of specific pixels in an image. Let's upgrade the ad-hoc `ImageData` type to accomodate both these features.
 
 ## Code
 
@@ -122,4 +122,4 @@ int main() {
 
 Check out the new flame! :fire:
 
-![test](https://user-images.githubusercontent.com/16272243/189859599-e02979c7-3e70-43a8-b88d-4d50ed50c15a.png)
+![test.ppm](https://user-images.githubusercontent.com/16272243/189859599-e02979c7-3e70-43a8-b88d-4d50ed50c15a.png)
