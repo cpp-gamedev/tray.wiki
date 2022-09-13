@@ -41,8 +41,8 @@ struct Vec {
 The syntax for this is surprisingly simple:
 
 ```cpp
-constexpr Type& y() requires (Dim > 1) { return values[0]; }
-constexpr Type const& y() const requires (Dim > 1) { return values[0]; }
+constexpr Type& y() requires (Dim > 1) { return values[1]; }
+constexpr Type const& y() const requires (Dim > 1) { return values[1]; }
 ```
 
 Attempting to call `Vec<T, 1>{}.y()` will result in a compile-time error.
@@ -104,6 +104,7 @@ Use it in `main.cpp`:
 ```cpp
 #include <tray/vec.hpp>
 
+namespace {
 struct Rgb : Vec<std::uint8_t, 3> {};
 
 struct ImageData {
