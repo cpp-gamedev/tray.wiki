@@ -88,3 +88,6 @@ Redirect to a file on the shell and check the image in a viewer, it should be a 
 ```
 out/default/tray/Debug/tray > test.ppm
 ```
+
+![ppm_output](https://user-images.githubusercontent.com/16272243/189833771-7f3526f4-10b9-4ee2-966a-e247d9404f5f.png)
+
