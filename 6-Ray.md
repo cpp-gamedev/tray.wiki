@@ -95,7 +95,8 @@ int main() {
 	}
 
 	io::write(image, "test.ppm");
-}```
+}
+```
 
 ![Capture](https://user-images.githubusercontent.com/65140699/192129884-07db6b9d-2e4b-41ce-aa71-016dbf243af7.PNG)
 
