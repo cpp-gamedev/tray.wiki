@@ -80,8 +80,6 @@ For each pixel we will have :
  - A ray (they all share the same origin but all have different directions)
 
 `main.cpp :`
-
-```
 	auto image = Image{extent};
 	for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
 		auto const yt = static_cast<float>(row) / static_cast<float>(image.extent().y());
