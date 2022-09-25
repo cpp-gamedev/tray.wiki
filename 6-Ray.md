@@ -70,7 +70,7 @@ constexpr fvec3 at(float const t) const { return origin + t * direction.vec(); }
 Now that our Rays are ready, let's implement them in the main. You'll need a few vectors so you can set the rays' directions.
 For each pixel we will have : 
  - A float `t` which is a scalar that will determine the intensity of the white color caused by the ray
- - A ray (they all share the same origin but all have different directions)
+ - A `ray` (they all share the same origin but all have different directions)
 
 `main.cpp :`
 
