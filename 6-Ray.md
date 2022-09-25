@@ -67,4 +67,35 @@ Let's add a member function to compute that:
 constexpr fvec3 at(float const t) const { return origin + t * direction.vec(); }
 ```
 
-TODO: incorporate the above into image output, minimizing additional complexity
+Now that our Rays are ready, let's implement them in the main. You'll need a few vectors so you can set the rays' directions.
+For each pixel we will have : 
+ - A float `t` which is a scalar that will determine the intensity of the white color caused by the ray
+ - A ray (they all share the same origin but all have different directions)
+
+`main.cpp :`
+
+```using namespace tray;
+
+int main() {
+	static constexpr auto extent = uvec2{400U, 300U};
+	static constexpr auto origin = fvec3{0.0f, 0.0f, 0.0f};
+	static constexpr auto horizontal = fvec3(extent.x() / 100.0f, 0.0f, 0.0f);
+	static constexpr auto vertical = fvec3(0.0f, extent.y() / 100.0f, 0.0f);
+	static constexpr auto lower_left = origin - horizontal / 2.0f - vertical / 2.0f - fvec3{0.0f,0.0f,1.0f}; 
+	auto image = Image{extent};
+	for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
+		auto const yt = static_cast<float>(row) / static_cast<float>(image.extent().y());
+		for (std::uint32_t col = 0; col < image.extent().x(); ++col) {
+			auto const xt = static_cast<float>(col) / static_cast<float>(image.extent().x());
+			auto const ray = Ray{origin, lower_left + xt * horizontal + yt * vertical - origin};
+			auto const t = 0.5f * (normalize(ray.direction.vec()).y() + 1.0f);
+			image[{row, col}] = Rgb::from_f32(Rgb::from_hex(0xff0000).to_f32() * t + (1.0f - t) * Rgb::from_hex(0xffffff).to_f32());
+		}
+	}
+
+	io::write(image, "test.ppm");
+}```
+
+Check out that cooler flame.
+
+![image](https://user-images.githubusercontent.com/65140699/192129803-b995aafc-e58a-4f43-9511-9e452cb54e1d.png)
