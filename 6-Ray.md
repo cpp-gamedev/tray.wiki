@@ -68,20 +68,20 @@ constexpr fvec3 at(float const t) const { return origin + t * direction.vec(); }
 ```
 
 Now that our Rays are ready, let's implement them in the main. You'll need a few vectors so you can set the rays' directions.
+
+```static constexpr auto extent = uvec2{400U, 300U};
+   static constexpr auto origin = fvec3{0.0f, 0.0f, 0.0f};
+   static constexpr auto horizontal = fvec3(extent.x() / 100.0f, 0.0f, 0.0f);
+   static constexpr auto vertical = fvec3(0.0f, extent.y() / 100.0f, 0.0f);
+   static constexpr auto lower_left = origin - horizontal / 2.0f - vertical / 2.0f - fvec3{0.0f,0.0f,1.0f};```
+
 For each pixel we will have : 
  - A float `t` which is a scalar that will determine the intensity of the white color caused by the ray
  - A ray (they all share the same origin but all have different directions)
 
 `main.cpp :`
 
-```using namespace tray;
-
-int main() {
-	static constexpr auto extent = uvec2{400U, 300U};
-	static constexpr auto origin = fvec3{0.0f, 0.0f, 0.0f};
-	static constexpr auto horizontal = fvec3(extent.x() / 100.0f, 0.0f, 0.0f);
-	static constexpr auto vertical = fvec3(0.0f, extent.y() / 100.0f, 0.0f);
-	static constexpr auto lower_left = origin - horizontal / 2.0f - vertical / 2.0f - fvec3{0.0f,0.0f,1.0f}; 
+```
 	auto image = Image{extent};
 	for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
 		auto const yt = static_cast<float>(row) / static_cast<float>(image.extent().y());
@@ -94,7 +94,6 @@ int main() {
 	}
 
 	io::write(image, "test.ppm");
-}```
 
 ![Capture](https://user-images.githubusercontent.com/65140699/192129884-07db6b9d-2e4b-41ce-aa71-016dbf243af7.PNG)
 
