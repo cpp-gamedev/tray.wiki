@@ -96,6 +96,6 @@ int main() {
 	io::write(image, "test.ppm");
 }```
 
-Check out that cooler flame.
+![Capture](https://user-images.githubusercontent.com/65140699/192129884-07db6b9d-2e4b-41ce-aa71-016dbf243af7.PNG)
 
-![image](https://user-images.githubusercontent.com/65140699/192129803-b995aafc-e58a-4f43-9511-9e452cb54e1d.png)
+Check out that cooler flame.
