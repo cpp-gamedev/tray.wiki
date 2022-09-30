@@ -64,15 +64,15 @@ It will be useful to obtain a point on a ray via its parametric form: `p = ray.o
 Let's add a member function to compute that:
 
 ```cpp
-constexpr fvec3 at(float const t) const { return origin + t * direction.vec(); }
+fvec3 at(float const t) const { return origin + t * direction.vec(); }
 ```
 
 Now that our Rays are ready, let's implement them in the main. You'll need a few vectors so you can set the rays' directions.
-For each pixel we will have : 
+For each pixel we will have:
  - A float `t` which is a scalar that will determine the intensity of the white color caused by the ray
  - A `ray` (they all share the same origin but all have different directions)
 
-`main.cpp :`
+`main.cpp`
 
 ```cpp
 using namespace tray;
@@ -97,6 +97,7 @@ int main() {
 	io::write(image, "test.ppm");
 }
 ```
+
 Check out that cooler flame.
 
 ![Capture](https://user-images.githubusercontent.com/65140699/192129884-07db6b9d-2e4b-41ce-aa71-016dbf243af7.PNG)
