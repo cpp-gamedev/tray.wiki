@@ -45,11 +45,24 @@ And replace the normal colour with the light's diffuse output:
 image[{row, col}] = Rgb::from_f32(light.diffuse(hit.normal));
 ```
 
-TODO: diffuse_0.png
+![diffuse_0](https://user-images.githubusercontent.com/16272243/193419015-4da92bc3-5077-4e0d-9e7d-58205a01ea96.png)
 
 ### Multiple Lights
 
-Adding more lights is quite simple: each one's contribution is summed up. This can exceed the expected `1.0` maximum, however, and there are a few ways to handle it, for now we shall simply clamp each channel to `1.0`:
+Adding more lights is quite simple: each one's contribution is summed up:
+
+`light.hpp`
+
+```cpp
+// static member function of DirLight
+static fvec3 combine(std::span<DirLight const> lights, nvec3 const normal) {
+  auto ret = fvec3{};
+  for (auto const& light : lights) { ret += light.diffuse(normal); }
+  return ret;
+}
+```
+
+ When combining multiple operations on colours, the resulting values can exceed the expected `1.0` maximum. There are a few ways to handle it, for now we shall simply clamp each channel to `1.0`:
 
 `main.cpp`
 
@@ -60,12 +73,6 @@ constexpr fvec3 clamp(fvec3 in, float lo = 0.0f, float hi = 1.0f) {
 	in.y() = std::clamp(in.y(), lo, hi);
 	in.z() = std::clamp(in.z(), lo, hi);
 	return in;
-}
-
-fvec3 diffuse(std::span<DirLight const> lights, nvec3 const normal) {
-	auto ret = fvec3{};
-	for (auto const& light : lights) { ret += light.diffuse(normal); }
-	return clamp(ret);
 }
 } // namespace
 ```
@@ -80,7 +87,8 @@ DirLight const lights[] = {
 
 // ...
 
-image[{row, col}] = Rgb::from_f32(diffuse(lights, hit.normal));
+image[{row, col}] = Rgb::from_f32(clamp(DirLight::combine(lights, hit.normal)));
 ```
 
-TODO: diffuse_1.png
+![diffuse_1](https://user-images.githubusercontent.com/16272243/193419023-80d67605-157f-4eb2-be2d-47c7eb476998.png)
+
