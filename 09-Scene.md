@@ -6,13 +6,13 @@ We now have the components to architect a basic scene. Currently the only adjust
 
 ### Material
 
-For now we just incorporate its diffuse colour:
+For now we just incorporate its albedo (diffuse colour):
 
 `material.hpp`
 
 ```cpp
 struct Material {
-  fvec3 diffuse{1.0f};
+  fvec3 albedo{1.0f};
 };
 ```
 
@@ -40,10 +40,10 @@ class Renderable {
   };
 
   template <Hittable T>
-  struct Model : Base {
+  struct Model final : Base {
     T t;
     Model(T&& t) : t{std::move(t)} {}
-    bool hit(Hit& out, Ray const& ray) const override { return out(ray, t); }
+    bool hit(Hit& out, Ray const& ray) const override final { return out(ray, t); }
   };
 
   std::unique_ptr<Base> m_model{};
@@ -134,11 +134,11 @@ if (!nearest.renderable) {
 }
 ```
 
-Otherwise, combine the light intensities along the hit normal, and multiply it with the material's diffuse colour:
+Otherwise, combine the light intensities along the hit normal, and multiply it with the material's albedo:
 
 ```cpp
 return DirLight::combine(dir_lights, nearest.hit.normal)
-   * nearest.renderable->material.diffuse;
+   * nearest.renderable->material.albedo;
 ```
 
 ### Multiple spheres
@@ -168,7 +168,7 @@ Verify the output, then modify the scene lighting a bit, and add another sphere 
 scene.renderables.push_back(Sphere{.centre = {0.0f, 0.0f, -5.0f}, .radius = 1.0f});
 scene.renderables.push_back({
   Sphere{.centre = {0.5f, -2.0f, -10.0f}, .radius = 5.0f},
-  Material{.diffuse = {0.2f, 0.8f, 0.7f}},
+  Material{.albedo = {0.2f, 0.8f, 0.7f}},
 });
 scene.dir_lights = {
   DirLight{.intensity = {1.0f, 1.0f, 1.0f}, .direction = fvec3{-1.0f}},
