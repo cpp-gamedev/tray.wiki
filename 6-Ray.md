@@ -147,6 +147,8 @@ for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
 }
 ```
 
+![ray](https://user-images.githubusercontent.com/16272243/193396067-621cd4cb-9931-4ba7-8368-a2adf63b6a5b.png)
+
 ## Housekeeping
 
 There were a couple of small bugfixes / changes in the original commits, which are listed below. The wiki pages have since been updated to incorporate the fixes.
