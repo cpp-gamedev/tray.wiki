@@ -54,7 +54,8 @@ Its constructor takes any `Hittable`:
 
 ```cpp
 template <Hittable T>
-Renderable(T t, Material material = {}) : material{material}, m_model{std::make_unique<Model<T>>(std::move(t))} {}
+Renderable(T t, Material material = {}) : 
+  material{material}, m_model{std::make_unique<Model<T>>(std::move(t))} {}
 ```
 
 Its interface offers a `Material` instance and exposes `Base::hit`:
@@ -110,14 +111,15 @@ Back in `Scene::colour`, we can now find the renderable closest to the ray:
 `scene.cpp`
 
 ```cpp
-fvec3 Scene::colour(Ray const& ray) const {
+fvec3 Scene::raycast(Ray const& ray) const {
   struct {
     Renderable const* renderable{};
     Hit hit{};
   } nearest{};
   auto hit = Hit{};
   for (auto const& renderable : renderables) {
-    if (renderable.hit(hit, ray) && (!nearest.renderable || hit.t < nearest.hit.t)) { nearest = {&renderable, hit}; }
+    if (renderable.hit(hit, ray) && 
+      (!nearest.renderable || hit.t < nearest.hit.t)) { nearest = {&renderable, hit}; }
   }
   // TODO ...
 }
@@ -135,7 +137,8 @@ if (!nearest.renderable) {
 Otherwise, combine the light intensities along the hit normal, and multiply it with the material's diffuse colour:
 
 ```cpp
-return DirLight::combine(dir_lights, nearest.hit.normal) * nearest.renderable->material.diffuse;
+return DirLight::combine(dir_lights, nearest.hit.normal)
+   * nearest.renderable->material.diffuse;
 ```
 
 ### Multiple spheres
@@ -173,7 +176,7 @@ scene.dir_lights = {
 };
 ```
 
-TODO: scene.png
+![scene](https://user-images.githubusercontent.com/16272243/193422283-0cf99d22-ef3f-464e-a178-1880cd515033.png)
 
 ## Housekeeping
 
@@ -182,5 +185,5 @@ TODO: scene.png
 Fixed typo:
 
 ```cpp
-constexpr float smallest_positive_root(std::span<float const, 2> roots) {
+constexpr float smallest_positive_root(std::span<float const, 2> roots)
 ```
