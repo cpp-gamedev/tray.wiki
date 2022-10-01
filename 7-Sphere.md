@@ -18,17 +18,17 @@ The magnitude of the vector from the centre of the sphere to the point (or the o
 || (O + tD) - C || = r
 ```
 
-Where `O` is the origin of the ray, `D` its direction as a unit vector, and `tD` the distance along the ray from `O` (`t` is the unknown here). Denoting `O - C` as `OC`:
+Where `O` is the origin of the ray, `D` its direction as a unit vector, and `tD` the distance along the ray from `O` (`t` is the unknown here). Denoting `O - C` as `CO`:
 
 ```
-|| td - OC || = r
-(td - OC) . (td - OC) = r * r
-t^2 - 2t(d.OC) + OC.OC - r * r = 0
+|| td - CO || = r
+(td - CO) . (td - CO) = r * r
+t^2 - 2t(d.CO) + CO.CO - r * r = 0
 ```
 
-This is a quadratic equation with `a = 1`, `b = 2(d.OC)`, `c = OC.OC - r^2`. It will only have real roots if the discriminant (`b^2 - 4ac`) is positive (since its square root needs to be taken). We can use this information to test if our work so far is correct, before solving for `t` itself.
+This is a quadratic equation with `a = 1`, `b = 2(d.CO)`, `c = CO.CO - r^2`. It will only have real roots if the discriminant (`b^2 - 4ac`) is positive (since its square root needs to be taken). We can use this information to test if our work so far is correct, before solving for `t` itself.
 
-To solve for `t`, we simply need to take the positive minima of the two roots obtained via `(-b +- sqrt(discriminant)) / 2a` to obtain the smallest positive `t` at which the ray collides with the sphere. Plugging this `t` into the ray's equation gives us that point. Another quantity that's useful to compute at this point is the collision normal: in this case, quite simply a (unit) vector from the centre of the sphere to this point.
+To solve for `t`, we simply need to take the positive minima of the two roots obtained via `(-b +- sqrt(discriminant)) / 2a` to obtain the smallest positive `t` at which the ray collides with the sphere. Plugging this `t` into the ray's equation gives us that point. Another quantity that's useful to compute at this point is the surface normal at the point of collision: in this case, quite simply a (unit) vector from the centre of the sphere to this point.
 
 ## Code
 
@@ -60,7 +60,7 @@ bool hit(Ray const& ray, Sphere const& sphere);
 `hit.cpp`
 
 ```cpp
-bool tray::hit(Ray const& ray, Sphere const& sphere) {
+bool hit(Ray const& ray, Sphere const& sphere) {
   auto const co = ray.origin - sphere.centre;
   float const b = 2.0f * dot(ray.direction.vec(), co);
   float const c = dot(co, co) - sphere.radius * sphere.radius;
@@ -92,7 +92,7 @@ for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
 }
 ```
 
-TODO: add image
+![sphere_0](https://user-images.githubusercontent.com/16272243/193398548-b59c459e-0af0-4066-8a6c-825e138896e5.png)
 
 Incorporating computing the collision point and normal:
 
@@ -148,6 +148,6 @@ if (hit(ray, sphere)) {
 }
 ```
 
-Feel free to increase the image extent by 2x or any other resolution. The wiki sticks to 400x300 for small screenshots:
+![sphere_1](https://user-images.githubusercontent.com/16272243/193398554-2beda1ac-5066-48b4-ad7e-e6da5f3b5636.png)
 
-TODO: add image
+_Note: Feel free to increase the image extent by 2x or use any other desired resolution._
