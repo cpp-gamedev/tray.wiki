@@ -67,37 +67,107 @@ Let's add a member function to compute that:
 fvec3 at(float const t) const { return origin + t * direction.vec(); }
 ```
 
-Now that our Rays are ready, let's implement them in the main. You'll need a few vectors so you can set the rays' directions.
-For each pixel we will have:
- - A float `t` which is a scalar that will determine the intensity of the white color caused by the ray
- - A `ray` (they all share the same origin but all have different directions)
+### Viewport
+
+It is useful to decouple the scene view from the drawing dimensions: this way objects, cameras, etc in the scene need not change even as the target image / framebuffer size changes. Conventionally the view space is normalized (0 to 1 or -1 to +1), also known as **N**ormalized **D**evice **C**oordinates in graphics lingo. Since the target image may not be 1:1, we will crop the shorter side of the viewport to match their aspect ratios. Eg, since we are using a landscape oriented output image, the viewport width will be 1.0 and height smaller than 1.0.
+
+```
+   400px | 1.0
++----------------+
+|                |
+|                |  300px | (1.0 * 300.0 / 400.0)
+|                |
++----------------+
+```
+
+Since the scene is in 3D space, the viewport needs to be a certain positive distance from the camera / eye, which we will encode as its depth. Counter-intuitively, we will emit rays from the camera to every pixel on the viewport (not towards the eye), and determine each one's colour based on objects in the ray's path.
+
+```
+                viewport
+                   |
+          ray      |
+[camera] = = = >   |
+                   |
+<------depth------->
+```
+
+Encapsulating all this into a struct:
+
+`viewport.hpp`
+
+```cpp
+struct Viewport {
+  fvec2 extent{1.0f};
+  float depth{1.0f};
+
+  static constexpr Viewport make(uvec2 extent, float depth, float scale = 2.0f) {
+    auto const ar = static_cast<float>(extent.x()) / static_cast<float>(extent.y());
+    return ar > 1.0f ? Viewport{fvec2{scale, scale / ar}, depth} : Viewport{fvec2{scale * ar, scale}, depth};
+  }
+};
+```
+
+With all that in hand, we are finally ready to trace rays!
 
 `main.cpp`
 
+Create the viewport and setup the camera origin:
+
 ```cpp
-using namespace tray;
+static constexpr auto viewport = Viewport::make(extent, 2.0f, 2.0f);
+static constexpr auto origin = fvec3{};
+```
 
-int main() {
-	static constexpr auto extent = uvec2{400U, 300U};
-	static constexpr auto origin = fvec3{0.0f, 0.0f, 0.0f};
-	static constexpr auto horizontal = fvec3(extent.x() / 100.0f, 0.0f, 0.0f);
-	static constexpr auto vertical = fvec3(0.0f, extent.y() / 100.0f, 0.0f);
-	static constexpr auto lower_left = origin - horizontal / 2.0f - vertical / 2.0f - fvec3{0.0f,0.0f,1.0f}; 
-	auto image = Image{extent};
-	for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
-		auto const yt = static_cast<float>(row) / static_cast<float>(image.extent().y());
-		for (std::uint32_t col = 0; col < image.extent().x(); ++col) {
-			auto const xt = static_cast<float>(col) / static_cast<float>(image.extent().x());
-			auto const ray = Ray{origin, lower_left + xt * horizontal + yt * vertical - origin};
-			auto const t = 0.5f * (normalize(ray.direction.vec()).y() + 1.0f);
-			image[{row, col}] = Rgb::from_f32(Rgb::from_hex(0xff0000).to_f32() * t + (1.0f - t) * Rgb::from_hex(0xffffff).to_f32());
-		}
-	}
+Compute the top-left from the camera; given our right-handed coordinate system, _negative_ Z goes into the screen:
 
-	io::write(image, "test.ppm");
+```cpp
+static constexpr auto horizontal = fvec3{viewport.extent.x(), 0.0f, 0.0f};
+static constexpr auto vertical = fvec3{0.0f, viewport.extent.y(), 0.0f};
+static constexpr auto top_left = origin + 0.5f * (-horizontal + vertical) + fvec3{0.0f, 0.0f, -viewport.depth};
+```
+
+Setup a gradient:
+
+```cpp
+static constexpr fvec3 gradient[] = {Rgb::from_hex(0xffffff).to_f32(), Rgb::from_hex(0x002277).to_f32()};
+```
+
+Modify the loop to emit a ray for each pixel, scaled to the viewport, and use the y component of its direction to lerp between the gradient:
+
+```cpp
+for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
+  auto const yt = static_cast<float>(row) / static_cast<float>(image.extent().y() - 1);
+  for (std::uint32_t col = 0; col < image.extent().x(); ++col) {
+    auto const xt = static_cast<float>(col) / static_cast<float>(image.extent().x() - 1);
+    auto const dir = top_left + xt * horizontal - yt * vertical - origin;
+    auto const ray = Ray{origin, dir};
+    auto const t = 0.5f * (ray.direction.vec().y() + 1.0f);
+    image[{row, col}] = Rgb::from_f32(lerp(gradient[0], gradient[1], t));
+  }
 }
 ```
 
-Check out that cooler flame.
+## Housekeeping
 
-![Capture](https://user-images.githubusercontent.com/65140699/192129884-07db6b9d-2e4b-41ce-aa71-016dbf243af7.PNG)
+There were a couple of small bugfixes / changes in the original commits, which are listed below. The wiki pages have since been updated to incorporate the fixes.
+
+`rgb.hpp`
+
+Fixed originally reversed `/` and `*` logic:
+
+```cpp
+static constexpr float to_f32(std::uint8_t channel) { return static_cast<float>(channel) / 0xff; }
+static constexpr std::uint8_t to_u8(float channel) { return static_cast<std::uint8_t>(channel * 0xff); }
+```
+
+`vec.hpp`
+
+Added missing friend function for `operator-`:
+
+```cpp
+friend constexpr Vec operator-(Vec const& v) {
+  auto ret = v;
+  ret = -ret;
+  return ret;
+}
+```

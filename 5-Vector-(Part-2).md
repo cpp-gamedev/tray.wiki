@@ -109,6 +109,7 @@ Being a mathematical type, `Vec` can support quite a few operations, including t
 ```
 op Vec:
   member: -
+  friend: -
 Vec op Vec:
   member: += -= *= /=
   friend: + - * /

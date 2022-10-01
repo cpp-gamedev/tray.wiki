@@ -32,8 +32,8 @@ Adding the conversion functions to `Rgb`:
 
 ```cpp
 struct Rgb : Vec<std::uint8_t, 3> {
-	static constexpr float to_f32(std::uint8_t channel) { return static_cast<float>(channel) * 0xff; }
-	static constexpr std::uint8_t to_u8(float channel) { return static_cast<std::uint8_t>(channel / 0xff); }
+	static constexpr float to_f32(std::uint8_t channel) { return static_cast<float>(channel) / 0xff; }
+	static constexpr std::uint8_t to_u8(float channel) { return static_cast<std::uint8_t>(channel * 0xff); }
 
 	static constexpr Rgb from_f32(fvec3 const& normalized) { return {to_u8(normalized.x()), to_u8(normalized.y()), to_u8(normalized.z())}; }
 
@@ -59,10 +59,10 @@ static constexpr auto top = std::array{Rgb::from_hex(0xff0000).to_f32(), Rgb::fr
 static constexpr auto bottom = std::array{Rgb::from_hex(0x0000ff).to_f32(), Rgb::from_hex(0xff00ff).to_f32()};
 auto image = Image{extent};
 for (std::uint32_t row = 0; row < image.extent().y(); ++row) {
-  auto const yt = static_cast<float>(row) / static_cast<float>(image.extent().y());
+  auto const yt = static_cast<float>(row) / static_cast<float>(image.extent().y() - 1);
   auto const range = std::array{lerp(top[0], bottom[0], yt), lerp(top[1], bottom[1], yt)};
   for (std::uint32_t col = 0; col < image.extent().x(); ++col) {
-    auto const xt = static_cast<float>(col) / static_cast<float>(image.extent().x());
+    auto const xt = static_cast<float>(col) / static_cast<float>(image.extent().x() - 1);
     image[{row, col}] = Rgb::from_f32(lerp(range[0], range[1], xt));
   }
 }
